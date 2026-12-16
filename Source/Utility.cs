@@ -1,4 +1,5 @@
-﻿using System;
+﻿using HarmonyLib;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,11 +18,11 @@ namespace BodyAttachments
         {
             CheckSettings();
         }
-
         public static void CheckSettings()
         {
             Settings.FillDefaultSettings();
             Settings.ResetLayersIfNeeded();
+            Settings.CastChanges();
         }
     }
 }
