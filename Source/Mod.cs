@@ -73,14 +73,24 @@ namespace BodyAttachments
             float num = 0f;
             for (int i = 0; i < settings.hediffLayerDict.Count; i++)
             {
-                KeyValuePair<string, int> keyValuePair = settings.hediffLayerDict.ElementAt(i);
-                HediffDef namedSilentFail = DefDatabase<HediffDef>.GetNamedSilentFail(keyValuePair.Key ?? "");
+                bool enabledPrevious = settings.hediffLayerEnabled.ElementAt(i).Value;
+                bool enabled = settings.hediffLayerEnabled.ElementAt(i).Value;
+                KeyValuePair<string, int> keyValuePairLayers = settings.hediffLayerDict.ElementAt(i);
+                KeyValuePair<string, bool> keyValuePairEnabled = settings.hediffLayerEnabled.ElementAt(i);
+                HediffDef namedSilentFail = DefDatabase<HediffDef>.GetNamedSilentFail(keyValuePairLayers.Key ?? "");
                 if (namedSilentFail != null)
                 {
-                    Rect rect2 = new Rect(0f, num, rect.width - 20f, 35f);
-                    int value = (int)Widgets.HorizontalSlider(rect2, keyValuePair.Value, 0f, 100f, middleAlignment: true, $"{namedSilentFail.LabelCap}: {keyValuePair.Value}");
-                    settings.hediffLayerDict[keyValuePair.Key] = value;
+                    
+                    Rect rect2 = new Rect(20f, num, rect.width - 40f, 35f);
+                    Widgets.Checkbox(new(0f, num), ref enabled);
+                    settings.hediffLayerEnabled[keyValuePairEnabled.Key] = enabled;
+                    int value = (int)Widgets.HorizontalSlider(rect2, keyValuePairLayers.Value, 0f, 100f, middleAlignment: true, $"{namedSilentFail.LabelCap}: {keyValuePairLayers.Value}");
+                    settings.hediffLayerDict[keyValuePairLayers.Key] = value;
                     num += rect2.height;
+                    if(enabledPrevious != enabled || keyValuePairLayers.Value != value)
+                    {
+                        settings.CastChanges();
+                    }
                 }
             }
             prosthesesHeight = num;
